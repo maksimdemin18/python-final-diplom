@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Procurement Backend Check UI</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f7fb; color: #1f2937; }
+    header { background: #111827; color: white; padding: 20px 24px; }
+    main { max-width: 1200px; margin: 0 auto; padding: 24px; display: grid; gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    section { background: white; border-radius: 12px; padding: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+    h1, h2, h3 { margin-top: 0; }
+    label { display: block; font-size: 14px; margin: 8px 0 4px; }
+    input, textarea, select { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    textarea { min-height: 90px; }
+    button { margin-top: 10px; padding: 10px 14px; border: none; border-radius: 8px; background: #2563eb; color: white; cursor: pointer; }
+    button.secondary { background: #4b5563; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px; overflow: auto; min-height: 120px; }
+    .small { font-size: 13px; color: #6b7280; }
+    .demo { background: #eff6ff; padding: 10px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Procurement Backend Check UI</h1>
+  <div class="small">Минимальный интерфейс для ручной проверки сценариев buyer / shop / admin.</div>
+</header>
+<main>
+  <section>
+    <h2>Настройки</h2>
+    <label>Base URL</label>
+    <input id="base-url" value="">
+    <label>Текущий token</label>
+    <input id="token" placeholder="Token ...">
+    <button id="save-token">Сохранить token</button>
+    <div class="demo">
+      <strong>Демо-аккаунты</strong><br>
+      admin@example.com / Admin12345<br>
+      shop@example.com / Shop12345<br>
+      buyer@example.com / Buyer12345
+    </div>
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>Auth</h2>
+      <label>Email</label><input id="login-email" value="buyer@example.com">
+      <label>Пароль</label><input id="login-password" type="password" value="Buyer12345">
+      <button id="login-btn">POST /auth/login/</button>
+      <label>Email для подтверждения</label><input id="confirm-email" value="buyer@example.com">
+      <label>Токен подтверждения</label><input id="confirm-token" placeholder="UUID token from MailHog">
+      <button id="confirm-btn" class="secondary">POST /auth/confirm-email/</button>
+      <pre id="auth-output"></pre>
+    </section>
+
+    <section>
+      <h2>Каталог</h2>
+      <label>Поиск</label><input id="product-search" placeholder="iphone">
+      <label>Category ID</label><input id="product-category" placeholder="1">
+      <label>Shop ID</label><input id="product-shop" placeholder="1">
+      <button id="load-products">GET /products/</button>
+      <label>ID товарного предложения</label><input id="product-id" value="1">
+      <button id="load-product-detail" class="secondary">GET /products/{id}/</button>
+      <pre id="catalog-output"></pre>
+    </section>
+
+    <section>
+      <h2>Корзина</h2>
+      <button id="basket-get">GET /basket/</button>
+      <label>ProductInfo ID</label><input id="basket-product-info" value="1">
+      <label>Количество</label><input id="basket-quantity" value="1">
+      <button id="basket-add">POST /basket/</button>
+      <label>Basket item ID</label><input id="basket-item-id" value="1">
+      <label>Новое количество</label><input id="basket-update-quantity" value="2">
+      <button id="basket-update" class="secondary">PATCH /basket/{id}/</button>
+      <button id="basket-delete" class="secondary">DELETE /basket/{id}/</button>
+      <pre id="basket-output"></pre>
+    </section>
+
+    <section>
+      <h2>Контакты</h2>
+      <label>Телефон</label><input id="phone-number" value="+79990000000">
+      <button id="create-phone">POST /contacts/ phone</button>
+      <hr>
+      <label>Фамилия</label><input id="addr-last-name" value="Иванов">
+      <label>Имя</label><input id="addr-first-name" value="Иван">
+      <label>Отчество</label><input id="addr-middle-name" value="Иванович">
+      <label>Email</label><input id="addr-email" value="buyer@example.com">
+      <label>Телефон</label><input id="addr-phone" value="+79990000000">
+      <label>Адрес</label><input id="addr-address" value="Подъезд 2, этаж 4">
+      <label>Город</label><input id="addr-city" value="Москва">
+      <label>Улица</label><input id="addr-street" value="Тверская">
+      <label>Дом</label><input id="addr-house" value="1">
+      <label>Корпус</label><input id="addr-building" value="">
+      <label>Строение</label><input id="addr-structure" value="">
+      <label>Квартира</label><input id="addr-apartment" value="10">
+      <button id="create-address">POST /contacts/ address</button>
+      <button id="list-contacts" class="secondary">GET /contacts/</button>
+      <pre id="contacts-output"></pre>
+    </section>
+
+    <section>
+      <h2>Заказы</h2>
+      <label>Basket ID</label><input id="confirm-basket-id" value="1">
+      <label>Contact ID</label><input id="confirm-contact-id" value="1">
+      <button id="confirm-order">POST /orders/confirm/</button>
+      <label>Order ID</label><input id="order-id" value="1">
+      <button id="list-orders" class="secondary">GET /orders/</button>
+      <button id="order-detail" class="secondary">GET /orders/{id}/</button>
+      <pre id="orders-output"></pre>
+    </section>
+
+    <section>
+      <h2>Магазин</h2>
+      <div class="small">Используйте token пользователя shop@example.com</div>
+      <button id="shop-state">GET /partner/state/</button>
+      <label>Shop filename</label><input id="shop-filename" value="sample_data/shop1.yaml">
+      <label>Shop url</label><input id="shop-url" placeholder="https://example.com/shop1.yaml">
+      <button id="shop-state-save" class="secondary">POST /partner/state/</button>
+      <button id="shop-import-filename">POST /partner/import/ by filename</button>
+      <button id="shop-import-saved" class="secondary">POST /partner/import/ from saved source</button>
+      <button id="shop-orders" class="secondary">GET /partner/orders/</button>
+      <pre id="shop-output"></pre>
+    </section>
+
+    <section>
+      <h2>Администратор и tasks</h2>
+      <div class="small">Используйте token пользователя admin@example.com</div>
+      <label>Order ID</label><input id="admin-order-id" value="1">
+      <label>Новый статус</label>
+      <select id="admin-order-state">
+        <option value="new">new</option>
+        <option value="confirmed">confirmed</option>
+        <option value="assembled">assembled</option>
+        <option value="sent">sent</option>
+        <option value="delivered">delivered</option>
+        <option value="canceled">canceled</option>
+      </select>
+      <button id="admin-update-order">PATCH /orders/{id}/status/</button>
+      <label>Task ID</label><input id="task-id" placeholder="Celery task id">
+      <button id="task-status" class="secondary">GET /tasks/{id}/</button>
+      <pre id="admin-output"></pre>
+    </section>
+  </div>
+</main>
+
+<script>
+  const baseUrlInput = document.getElementById('base-url');
+  const tokenInput = document.getElementById('token');
+  baseUrlInput.value = window.location.origin;
+  tokenInput.value = localStorage.getItem('api_token') || '';
+
+  document.getElementById('save-token').onclick = () => {
+    localStorage.setItem('api_token', tokenInput.value.trim());
+    alert('Token сохранён');
+  };
+
+  function authHeaders(json = true) {
+    const headers = {};
+    if (tokenInput.value.trim()) headers['Authorization'] = `Token ${tokenInput.value.trim()}`;
+    if (json) headers['Content-Type'] = 'application/json';
+    return headers;
+  }
+
+  async function request(path, options = {}, outputId = '') {
+    const url = `${baseUrlInput.value.replace(/\/$/, '')}${path}`;
+    const response = await fetch(url, options);
+    const text = await response.text();
+    let payload;
+    try { payload = JSON.parse(text); } catch { payload = text; }
+    const rendered = JSON.stringify({ status: response.status, data: payload }, null, 2);
+    if (outputId) document.getElementById(outputId).textContent = rendered;
+    return { response, payload };
+  }
+
+  document.getElementById('login-btn').onclick = async () => {
+    const { payload } = await request('/api/v1/auth/login/', {
+      method: 'POST',
+      headers: authHeaders(true),
+      body: JSON.stringify({
+        email: document.getElementById('login-email').value,
+        password: document.getElementById('login-password').value,
+      }),
+    }, 'auth-output');
+    if (payload && payload.token) {
+      tokenInput.value = payload.token;
+      localStorage.setItem('api_token', payload.token);
+    }
+  };
+
+  document.getElementById('confirm-btn').onclick = () => request('/api/v1/auth/confirm-email/', {
+    method: 'POST',
+    headers: authHeaders(true),
+    body: JSON.stringify({
+      email: document.getElementById('confirm-email').value,
+      token: document.getElementById('confirm-token').value,
+    }),
+  }, 'auth-output');
+
+  document.getElementById('load-products').onclick = () => {
+    const params = new URLSearchParams();
+    if (document.getElementById('product-search').value) params.set('search', document.getElementById('product-search').value);
+    if (document.getElementById('product-category').value) params.set('category', document.getElementById('product-category').value);
+    if (document.getElementById('product-shop').value) params.set('shop', document.getElementById('product-shop').value);
+    return request(`/api/v1/products/?${params.toString()}`, { method: 'GET', headers: authHeaders(false) }, 'catalog-output');
+  };
+
+  document.getElementById('load-product-detail').onclick = () => request(`/api/v1/products/${document.getElementById('product-id').value}/`, {
+    method: 'GET', headers: authHeaders(false),
+  }, 'catalog-output');
+
+  document.getElementById('basket-get').onclick = () => request('/api/v1/basket/', { method: 'GET', headers: authHeaders(false) }, 'basket-output');
+  document.getElementById('basket-add').onclick = () => request('/api/v1/basket/', {
+    method: 'POST',
+    headers: authHeaders(true),
+    body: JSON.stringify({
+      product_info: Number(document.getElementById('basket-product-info').value),
+      quantity: Number(document.getElementById('basket-quantity').value),
+    }),
+  }, 'basket-output');
+  document.getElementById('basket-update').onclick = () => request(`/api/v1/basket/${document.getElementById('basket-item-id').value}/`, {
+    method: 'PATCH',
+    headers: authHeaders(true),
+    body: JSON.stringify({ quantity: Number(document.getElementById('basket-update-quantity').value) }),
+  }, 'basket-output');
+  document.getElementById('basket-delete').onclick = () => request(`/api/v1/basket/${document.getElementById('basket-item-id').value}/`, {
+    method: 'DELETE', headers: authHeaders(false),
+  }, 'basket-output');
+
+  document.getElementById('create-phone').onclick = () => request('/api/v1/contacts/', {
+    method: 'POST',
+    headers: authHeaders(true),
+    body: JSON.stringify({ type: 'phone', phone: document.getElementById('phone-number').value }),
+  }, 'contacts-output');
+
+  document.getElementById('create-address').onclick = () => request('/api/v1/contacts/', {
+    method: 'POST',
+    headers: authHeaders(true),
+    body: JSON.stringify({
+      type: 'address',
+      last_name: document.getElementById('addr-last-name').value,
+      first_name: document.getElementById('addr-first-name').value,
+      middle_name: document.getElementById('addr-middle-name').value,
+      email: document.getElementById('addr-email').value,
+      phone: document.getElementById('addr-phone').value,
+      address: document.getElementById('addr-address').value,
+      city: document.getElementById('addr-city').value,
+      street: document.getElementById('addr-street').value,
+      house: document.getElementById('addr-house').value,
+      building: document.getElementById('addr-building').value,
+      structure: document.getElementById('addr-structure').value,
+      apartment: document.getElementById('addr-apartment').value,
+    }),
+  }, 'contacts-output');
+
+  document.getElementById('list-contacts').onclick = () => request('/api/v1/contacts/', { method: 'GET', headers: authHeaders(false) }, 'contacts-output');
+
+  document.getElementById('confirm-order').onclick = () => request('/api/v1/orders/confirm/', {
+    method: 'POST',
+    headers: authHeaders(true),
+    body: JSON.stringify({
+      basket_id: Number(document.getElementById('confirm-basket-id').value),
+      contact_id: Number(document.getElementById('confirm-contact-id').value),
+    }),
+  }, 'orders-output');
+
+  document.getElementById('list-orders').onclick = () => request('/api/v1/orders/', { method: 'GET', headers: authHeaders(false) }, 'orders-output');
+  document.getElementById('order-detail').onclick = () => request(`/api/v1/orders/${document.getElementById('order-id').value}/`, { method: 'GET', headers: authHeaders(false) }, 'orders-output');
+
+  document.getElementById('shop-state').onclick = () => request('/api/v1/partner/state/', { method: 'GET', headers: authHeaders(false) }, 'shop-output');
+  document.getElementById('shop-state-save').onclick = () => request('/api/v1/partner/state/', {
+    method: 'POST',
+    headers: authHeaders(true),
+    body: JSON.stringify({ filename: document.getElementById('shop-filename').value, url: document.getElementById('shop-url').value, state: true }),
+  }, 'shop-output');
+  document.getElementById('shop-import-filename').onclick = () => request('/api/v1/partner/import/', {
+    method: 'POST',
+    headers: authHeaders(true),
+    body: JSON.stringify({ filename: document.getElementById('shop-filename').value }),
+  }, 'shop-output');
+  document.getElementById('shop-import-saved').onclick = () => request('/api/v1/partner/import/', {
+    method: 'POST', headers: authHeaders(true), body: JSON.stringify({}),
+  }, 'shop-output');
+  document.getElementById('shop-orders').onclick = () => request('/api/v1/partner/orders/', { method: 'GET', headers: authHeaders(false) }, 'shop-output');
+
+  document.getElementById('admin-update-order').onclick = () => request(`/api/v1/orders/${document.getElementById('admin-order-id').value}/status/`, {
+    method: 'PATCH',
+    headers: authHeaders(true),
+    body: JSON.stringify({ state: document.getElementById('admin-order-state').value }),
+  }, 'admin-output');
+  document.getElementById('task-status').onclick = () => request(`/api/v1/tasks/${document.getElementById('task-id').value}/`, { method: 'GET', headers: authHeaders(false) }, 'admin-output');
+</script>
+</body>
+</html>

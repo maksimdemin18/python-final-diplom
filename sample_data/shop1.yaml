@@ -1,0 +1,32 @@
+
+shop: Учебный магазин
+categories:
+  - id: 224
+    name: Смартфоны
+  - id: 15
+    name: Ноутбуки
+goods:
+  - id: 4216293
+    category: 224
+    model: apple/iphone/15
+    name: Смартфон Apple iPhone 15 128GB
+    description: Современный смартфон с OLED-экраном, высокой автономностью и камерой 48 Мп.
+    price: 79990
+    price_rrc: 84990
+    quantity: 12
+    parameters:
+      Диагональ: 6.1
+      Цвет: Черный
+      Память: 128GB
+  - id: 4216294
+    category: 15
+    model: lenovo/thinkbook/16
+    name: Ноутбук Lenovo ThinkBook 16
+    description: Ноутбук для работы и учебы с большим экраном, 16 ГБ RAM и SSD на 512 ГБ.
+    price: 109990
+    price_rrc: 119990
+    quantity: 7
+    parameters:
+      Процессор: Intel Core i7
+      RAM: 16GB
+      SSD: 512GB
